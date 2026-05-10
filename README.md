@@ -37,6 +37,18 @@ docs/                   long-form articles, design notes, FAQ
 
 The current spec version is `0.1`. See [`spec/`](spec/) for the canonical document. Any LOGBOOK implementation must declare which spec version it targets.
 
+## Implementations
+
+### Claude Code
+
+The reference implementation lives at [`skills/claude-code/`](skills/claude-code/). It supports bootstrap, migration, daily use, capture/promote/ship/archive flows, and index regeneration. See its [README](skills/claude-code/README.md) for installation and usage.
+
+| Implementation | Path | Spec | Skill version |
+|---|---|---|---|
+| Claude Code | [`skills/claude-code/`](skills/claude-code/) | 0.1 | 0.1.0 |
+
+Contributions for other harnesses (Cursor, Aider, Goose, etc.) are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Universal conventions
 
 - Markdown only.

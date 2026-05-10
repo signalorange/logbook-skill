@@ -4,9 +4,9 @@ This directory contains the normative specification for the LOGBOOK convention. 
 
 ## Current version
 
-**v0.1** (2026-05-10): initial public release.
+**v0.2** (2026-05-10): adds candidate ideas (opt-in agent-surfaced inbox).
 
-The current spec lives at [`v0.1/spec.md`](v0.1/spec.md).
+The current spec lives at [`v0.2/spec.md`](v0.2/spec.md). Prior versions remain in their own directories under `spec/`.
 
 ## How to cite
 
@@ -28,6 +28,7 @@ The current MAJOR is `0`, indicating the spec is still pre-stable. Implementatio
 
 ## Version history
 
+- **v0.2** (2026-05-10): adds §12 "Candidate ideas (optional, opt-in)" defining `LOGBOOK/candidates.md` for agent-surfaced thoughts and human triage. Renumbers former §12 (Implementation requirements) to §13 and former §13 (Versioning) to §14. Adds §13.8 (candidate handling implementation requirements). Backwards compatible: v0.1 implementations remain conforming because the new file is OPTIONAL and opt-in.
 - **v0.1** (2026-05-10): initial release. Defines file layout, frontmatter shape, filename grammar, status lifecycle, append-only constraints, aliases, date format, and markdown conventions.
 
 ## Discussion and changes

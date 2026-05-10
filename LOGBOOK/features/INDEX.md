@@ -15,6 +15,7 @@ _None._
 | Feature | Branch | Last touched |
 |---|---|---|
 | [Agent-proposed candidate ideas with human triage](feat-agent-proposed-ideas.md) | `feat-agent-proposed-ideas` | 2026-05-10 |
+| [Mandatory candidates with automatic surfacing](feat-mandatory-auto-candidates.md) | `feat-mandatory-auto-candidates` | 2026-05-10 |
 
 ## Older shipped
 

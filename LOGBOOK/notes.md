@@ -16,6 +16,10 @@ Rules:
 
 <!-- Conventions and approaches that have proven useful in this repo. -->
 
+- **Spec version bumps copy the prior directory.** Bumping spec/vX.Y to spec/vX.Y+1 is done by `cp -R` of the prior directory and editing the copy in place. The prior directory remains frozen forever (linkable, citable, no future edits). Cited from `feat-agent-proposed-ideas` (v0.1 → v0.2 bump).
+- **Optional spec features need opt-in plus graceful fallback.** When adding an OPTIONAL feature to the spec (e.g. `candidates.md` in v0.2 §12), define an explicit opt-in mechanism (file presence or `LOGBOOK.md` declaration) and require implementations to behave identically in the unopted state. This keeps prior versions conforming without modification. Cited from `feat-agent-proposed-ideas` (spec v0.2 §12.3).
+- **Append-only with a controlled exception cross-references both ways.** When a file is append-only (§12.4) but a single workflow is allowed to remove entries (§12.6 triage), both sections must cite each other so a reader landing on one cannot miss the other. Cited from spec v0.2 §12.4 and §12.6.
+
 ## Anti-patterns
 
 <!-- Things that have caused issues in spec or implementation work. Avoid these. -->
@@ -24,9 +28,13 @@ Rules:
 
 <!-- Surprising behavior in tooling, harnesses, or our own conventions. -->
 
+- **Renumbering spec sections via Edit replace_all is a footgun.** When a spec change inserts a new section (e.g. inserting §12 forces §12 → §13 and §13 → §14), the new section's subsections share numbers with the renumbered ones (`### 12.1` appears in both). Use unique title text in `old_string` (e.g. `### 12.1 Version declaration` not `### 12.1`) to disambiguate. Cited from the v0.1 → v0.2 spec bump.
+
 ## Glossary
 
 <!-- Project-specific terms an outside reader would not know. -->
 
 - **Harness**: An AI coding tool that consumes LOGBOOK (Claude Code, Cursor, Aider, Goose, etc.).
 - **Spec version**: The version of the LOGBOOK convention an implementation targets. Declared in implementation metadata so users can verify compatibility.
+- **Candidate**: An agent-proposed thought awaiting human triage in `LOGBOOK/candidates.md`. Distinct from an idea (which is human-owned). See spec v0.2 §12.
+- **Triage**: The human action of moving a candidate from `candidates.md` to `ideas.md` (promote) or removing it (drop). See spec v0.2 §12.6.

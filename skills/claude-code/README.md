@@ -2,8 +2,8 @@
 
 A Claude Code skill that helps developers adopt and maintain **LOGBOOK**, an open markdown convention for organizing project context, specs, decisions, and learnings so any AI coding agent can read and maintain them. This is the reference implementation for the `signalorange/logbook` repository.
 
-- **Spec compatibility:** implements LOGBOOK spec **v0.2**.
-- **Skill version:** 0.2.0
+- **Spec compatibility:** implements LOGBOOK spec **v0.3**.
+- **Skill version:** 0.3.0
 - **License:** MIT (see the repo [`LICENSE`](../../LICENSE))
 - **Repo:** [`signalorange/logbook`](../../README.md)
 
@@ -52,7 +52,7 @@ When activated by Claude Code, the skill enables eleven workflows:
 7. **archive-feature** · move shipped/abandoned features to `archive/`
 8. **regenerate-index** · rebuild `LOGBOOK/features/INDEX.md` from frontmatter
 9. **search-logbook** · find features by status, branch, recency, or keyword
-10. **surface-candidate** · agent surfaces a passing thought to `candidates.md` (opt-in, requires project to enable per spec v0.2 §12)
+10. **surface-candidate** · agent auto-surfaces a candidate to `candidates.md` when a v0.3 trigger fires (`deferred`, `alternative`, `out-of-scope`, `out-of-band`); silent write, REQUIRED in every conforming LOGBOOK
 11. **triage-candidates** · human reviews `candidates.md` and promotes to `ideas.md` or drops
 
 ## Layout

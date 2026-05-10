@@ -27,7 +27,6 @@ Developer-platform API for managing webhook subscriptions, API keys, and audit l
 - **API responses:** every route returns `{ data, error }`. `error` is `null` on success; `data` is `null` on error.
 - **DB writes:** every write goes through a service function. No raw Prisma calls in route handlers.
 - **Tests:** every route handler has at least one happy-path and one error-path test. We do not mock the DB; integration tests use a real test database.
-- **Candidate channel:** enabled (spec v0.2 §12). Agents may surface candidates to `LOGBOOK/candidates.md` for human triage. See `example-candidates.md` for a populated file.
 
 ## Non-goals
 

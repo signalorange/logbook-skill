@@ -27,7 +27,6 @@ Usage:
 - **Dates: `YYYY-MM-DD`.** Always absolute.
 - **File naming:** lowercase, dash-separated.
 - **Branch naming:** `feat-<slug>` for features, `fix-<slug>` for fixes.
-- **Candidate channel:** off by default (spec v0.2 §12). To opt in, either create `LOGBOOK/candidates.md` with a `# Candidates` heading, or replace this bullet with "Candidate channel: enabled" to indicate agents may surface candidates here.
 - <project-specific rule, e.g. "All API routes return `{ data, error }` shape.">
 - <project-specific rule>
 

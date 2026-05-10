@@ -24,8 +24,15 @@ LOGBOOK exists in the repo and you are working on code with the user. This workf
 
 ### On session end (optional)
 
-11. **Ask whether to summarize.** If the user wants a session log, write a dated decisions entry covering what was done, what was learned, and what is open.
-12. **Suggest regenerating the index** if any feature files changed status or were created/archived (`regenerate-index.md`).
+11. **Surface candidate summary (REQUIRED, spec v0.3 §12.8).** If any candidates were surfaced this session via `surface-candidate.md`, report them to the user as a single batch with count and one-line previews. Format:
+    ```
+    Surfaced N candidates this session:
+      - (<trigger>) "<text>" from <source>
+      ...
+    ```
+    This is the only required report; the user MAY then choose to triage immediately (`triage-candidates.md`) or defer.
+12. **Ask whether to summarize.** If the user wants a session log, write a dated decisions entry covering what was done, what was learned, and what is open.
+13. **Suggest regenerating the index** if any feature files changed status or were created/archived (`regenerate-index.md`).
 
 ## Output
 

@@ -1,8 +1,8 @@
 ---
 name: logbook
 description: Use when the user wants to set up LOGBOOK, organize a codebase for AI agents, migrate scattered project files (AGENTS.md, CLAUDE.md, TODO.md, specs/, NOTES.md), work with feature specs, capture or promote ideas, ship features, or maintain project context for any AI coding assistant. Triggers on mentions of LOGBOOK.md, LOGBOOK/, ideas.md, notes.md, feat-<slug>.md, status frontmatter (draft/active/shipped/abandoned), "logbook", "promote idea", "ship feature", "what features are active", or "regenerate index".
-spec_version: "0.2"
-skill_version: 0.2.0
+spec_version: "0.3"
+skill_version: 0.3.0
 license: MIT
 homepage: https://github.com/signalorange/logbook
 ---
@@ -47,8 +47,8 @@ CLAUDE.md, AGENTS.md    one-line aliases pointing to LOGBOOK.md
 | "Archive old features" | `workflows/archive-feature.md` |
 | "Refresh / regenerate the index" | `workflows/regenerate-index.md` |
 | "What features are active / find feature about X" | `workflows/search-logbook.md` |
-| Agent surfaces a passing thought during work (opt-in, project must enable) | `workflows/surface-candidate.md` |
-| "Triage candidates / what did agents propose" | `workflows/triage-candidates.md` |
+| Agent surfaces a candidate (auto, on trigger fire; per spec v0.3 §12.4) | `workflows/surface-candidate.md` |
+| "Triage candidates / what did agents surface" | `workflows/triage-candidates.md` |
 
 When intent is ambiguous, ask the user before touching files. Never guess between bootstrap and migrate.
 
@@ -63,15 +63,15 @@ These apply to every LOGBOOK project, regardless of stack.
 - **Frontmatter on feature files:** exactly two fields.
   - `status: draft | active | shipped | abandoned`
   - `branch: feat-<slug>` (must match the filename slug)
-- **Append-only:** `ideas.md`, `candidates.md` (when present), and feature `## Decisions` logs are append-only. Never rewrite history; add a new dated entry that supersedes the prior one. Triage promotion is the one allowed removal from `candidates.md` (see spec v0.2 §12.6).
+- **Append-only:** `ideas.md`, `candidates.md`, and feature `## Decisions` logs are append-only. Never rewrite history; add a new dated entry that supersedes the prior one. Triage promotion is the one allowed removal from `candidates.md` (see spec v0.3 §12.7).
 - **Aliases:** `CLAUDE.md` and `AGENTS.md` at the repo root contain one line: `Read LOGBOOK.md`.
-- **Candidate channel (opt-in, spec v0.2 §12):** `LOGBOOK/candidates.md` is OPTIONAL. Agents MAY write to it only if the project has opted in (file already exists, or convention recorded in the project's `LOGBOOK.md`). Never create it proactively.
+- **Candidate channel (REQUIRED since v0.3 §12):** `LOGBOOK/candidates.md` MUST exist in every conforming LOGBOOK and MUST be auto-populated when triggers fire (`deferred`, `alternative`, `out-of-scope`, `out-of-band`). Bootstrap creates it; v0.2 projects are upgraded with notification. Surfacing is silent (no per-entry confirmation); a per-session batch summary at session end is REQUIRED.
 
 Project-specific rules (stack, style, non-goals, custom sections) live in the project's own `LOGBOOK.md`. When project conventions conflict with anything here, the project wins.
 
 ## Guardrails
 
-- **Never modify `ideas.md` without an explicit user request.** It is human-owned. Capturing a new idea on user request is allowed; rewording, deleting, or reorganizing existing entries is not. To capture a passing thought without interrupting the user, see `workflows/surface-candidate.md` (only valid if the project opted in to the candidate channel).
+- **Never modify `ideas.md` without an explicit user request.** It is human-owned. Capturing a new idea on user request is allowed; rewording, deleting, or reorganizing existing entries is not. To capture a passing thought without interrupting the user, agents auto-surface candidates to `LOGBOOK/candidates.md` per `workflows/surface-candidate.md` (REQUIRED since spec v0.3).
 - **Always show a diff before destructive changes** (deleting files, mass renames, archive moves). Wait for confirmation.
 - **Use `git mv` for renames and archive moves.** Preserve history.
 - **Never delete a feature file** without explicit confirmation. Move to `archive/` instead.

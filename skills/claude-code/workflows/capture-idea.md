@@ -4,7 +4,7 @@
 
 The user wants to record an idea, possibility, or future-thought into `LOGBOOK/ideas.md`. Triggered by phrases like "log this idea", "I have an idea", "remind me to look at X", "capture this for later", or an explicit request to add to ideas.md.
 
-This is one of the only situations where writing to `ideas.md` is allowed. The trigger MUST be the user's explicit request; never write to `ideas.md` on your own initiative.
+This is one of the only situations where writing to `ideas.md` is allowed. The trigger MUST be the user's explicit request; never write to `ideas.md` on your own initiative. If the project has opted in to spec v0.2 §12 (the candidate channel), agent-originated thoughts go to `LOGBOOK/candidates.md` instead via `workflows/surface-candidate.md`. Triage from candidates to ideas happens through `workflows/triage-candidates.md`.
 
 ## Steps
 

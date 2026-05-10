@@ -6,6 +6,7 @@ All notable changes to the LOGBOOK convention and its reference implementations 
 
 ### Added
 
+- Initial LOGBOOK convention spec v0.1 at [`spec/v0.1/spec.md`](spec/v0.1/spec.md), with versioning policy and citation guidance at [`spec/README.md`](spec/README.md).
 - Initial Claude Code skill at [`skills/claude-code/`](skills/claude-code/).
 - Skill version 0.1.0 implementing spec v0.1.
 - Templates for the LOGBOOK root, ideas, notes, feature files, INDEX, and CLAUDE/AGENTS aliases.

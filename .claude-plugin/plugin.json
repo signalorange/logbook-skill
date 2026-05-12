@@ -1,0 +1,11 @@
+{
+  "name": "logbook",
+  "description": "LOGBOOK: a portable structure for AI-friendly codebases — feature specs, ideas, ship/promote workflows",
+  "version": "0.4.0",
+  "author": {
+    "name": "SignalORange"
+  },
+  "homepage": "https://github.com/signalorange/logbook-skill",
+  "repository": "https://github.com/signalorange/logbook-skill",
+  "license": "MIT"
+}

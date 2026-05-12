@@ -19,4 +19,4 @@ Format:
 
 ## 2026-05-11
 
-- Define a convention for feature iterations: genuine v2s with new Intent, small follow-ups on already-shipped work, and revivals of `abandoned` features. Add a `parent: feat-<slug>` frontmatter field on the child file that the index reader uses to render a lineage tree, so shipped or archived parents surface their descendants back to readers (instead of children being orphaned from history).
+- Define a convention for feature iterations: genuine v2s with new Intent, small follow-ups on already-shipped work, and revivals of `abandoned` features. Add a `parent: feat-<slug>` frontmatter field on the child file that the index reader uses to render a lineage tree, so shipped or archived parents surface their descendants back to readers (instead of children being orphaned from history). → promoted to `feat-parent-frontmatter` on 2026-05-11

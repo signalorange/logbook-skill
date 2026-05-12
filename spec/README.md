@@ -4,9 +4,9 @@ This directory contains the normative specification for the LOGBOOK convention. 
 
 ## Current version
 
-**v0.3** (2026-05-10): makes `LOGBOOK/candidates.md` REQUIRED and auto-surfaced (breaking change vs v0.2).
+**v0.4** (2026-05-11): adds the OPTIONAL `parent` frontmatter field for expressing feature lineage (revivals, follow-ups, iterations); REQUIRES the `parent` field whenever a lineage relationship exists; REQUIRES generated `INDEX.md` to include a Lineage section when any feature has a `parent`. Additive vs v0.3.
 
-The current spec lives at [`v0.3/spec.md`](v0.3/spec.md). Prior versions remain in their own directories under `spec/`.
+The current spec lives at [`v0.4/spec.md`](v0.4/spec.md). Prior versions remain in their own directories under `spec/`.
 
 ## How to cite
 
@@ -28,7 +28,8 @@ The current MAJOR is `0`, indicating the spec is still pre-stable. Implementatio
 
 ## Version history
 
-- **v0.3** (2026-05-10): **BREAKING.** `LOGBOOK/candidates.md` becomes REQUIRED in every conforming LOGBOOK (was OPTIONAL in v0.2). Implementations MUST surface candidates automatically when one of four defined triggers fires (`deferred`, `alternative`, `out-of-scope`, `out-of-band`). Per-entry user confirmation removed in favor of a per-session batch summary. §12 retitled "Candidate ideas (required, auto-surfaced)" and substantially rewritten. §13.8 rewritten. §3.1 adds `candidates.md` to required files. v0.2 implementations are NOT conforming with v0.3 without an upgrade. Pre-1.0 minor versions may break compatibility per the policy below.
+- **v0.4** (2026-05-11): adds the OPTIONAL `parent: feat-<slug>` frontmatter field for feature lineage (§4.3). Defines lineage relationships (revival, follow-up, iteration) in §6.4 and REQUIRES `parent` whenever such a relationship exists. Adds §11.2 requiring generated `INDEX.md` to include a Lineage section when any feature has a `parent`. Adds §13.9 implementation requirements. Additive vs v0.3: v0.3 LOGBOOKs without lineage remain conforming; v0.3 implementations remain conforming with v0.3 LOGBOOKs but do not render lineage.
+- **v0.3** (2026-05-10): **BREAKING.** `LOGBOOK/candidates.md` becomes REQUIRED in every conforming LOGBOOK (was OPTIONAL in v0.2). Implementations MUST surface candidates automatically when one of four defined triggers fires (`deferred`, `alternative`, `out-of-scope`, `out-of-band`). Per-entry user confirmation removed in favor of a per-session batch summary. §12 retitled "Candidate ideas (required, auto-surfaced)" and substantially rewritten. §13.8 rewritten. §3.1 adds `candidates.md` to required files. v0.2 implementations are NOT conforming with v0.3 without an upgrade. Pre-1.0 minor versions may break compatibility per the policy below. Superseded by v0.4.
 - **v0.2** (2026-05-10): adds §12 "Candidate ideas (optional, opt-in)" defining `LOGBOOK/candidates.md` for agent-surfaced thoughts and human triage. Renumbers former §12 (Implementation requirements) to §13 and former §13 (Versioning) to §14. Adds §13.8 (candidate handling implementation requirements). Backwards compatible: v0.1 implementations remain conforming because the new file is OPTIONAL and opt-in. Superseded by v0.3.
 - **v0.1** (2026-05-10): initial release. Defines file layout, frontmatter shape, filename grammar, status lifecycle, append-only constraints, aliases, date format, and markdown conventions.
 

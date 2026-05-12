@@ -81,46 +81,71 @@ iso_to_epoch() {
   fi
 }
 
-# Collect rows: status \t last_touched_epoch \t last_touched_iso \t title \t filename \t branch
+# Collect rows: status \t last_touched_epoch \t last_touched_iso \t title \t link_path \t branch \t parent \t archived(0|1) \t slug
+# Active-section tables read rows with archived=0; lineage rendering reads all rows.
 rows_file=$(mktemp)
 trap 'rm -f "$rows_file"' EXIT
 
-for f in "$FEATURES_DIR"/feat-*.md; do
-  [ -e "$f" ] || continue
-  base=$(basename "$f")
-  [ "$base" = "INDEX.md" ] && continue
+scan_dir() {
+  local dir="$1"
+  local archived="$2"   # 0 or 1
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/feat-*.md; do
+    [ -e "$f" ] || continue
+    base=$(basename "$f")
+    [ "$base" = "INDEX.md" ] && continue
 
-  status=$(parse_fm "$f" "status")
-  status=${status:-draft}
-  case "$status" in
-    draft|active|shipped|abandoned) ;;
-    *)
-      echo "warning: $base has unknown status '$status', treating as draft" >&2
-      status="draft"
-      ;;
-  esac
+    status=$(parse_fm "$f" "status")
+    status=${status:-draft}
+    case "$status" in
+      draft|active|shipped|abandoned) ;;
+      *)
+        echo "warning: $base has unknown status '$status', treating as draft" >&2
+        status="draft"
+        ;;
+    esac
 
-  branch=$(parse_fm "$f" "branch")
-  [ -z "$branch" ] && branch="${base%.md}"
+    branch=$(parse_fm "$f" "branch")
+    [ -z "$branch" ] && branch="${base%.md}"
 
-  title=$(extract_title "$f")
-  [ -z "$title" ] && title="${base%.md}"
-
-  mtime=$(file_mtime "$f")
-  last_dec=$(latest_decision_date "$f")
-  if [ -n "$last_dec" ]; then
-    dec_epoch=$(iso_to_epoch "$last_dec")
-    if [ "$dec_epoch" -gt "$mtime" ]; then
-      mtime="$dec_epoch"
+    parent=$(parse_fm "$f" "parent")
+    slug="${base%.md}"
+    if [ -n "$parent" ] && [ "$parent" = "$slug" ]; then
+      echo "warning: $base parent is self; ignoring" >&2
+      parent=""
     fi
-  fi
 
-  iso=$(date -r "$mtime" +%Y-%m-%d 2>/dev/null || date -d "@$mtime" +%Y-%m-%d)
+    title=$(extract_title "$f")
+    [ -z "$title" ] && title="${base%.md}"
 
-  printf "%s\t%s\t%s\t%s\t%s\t%s\n" "$status" "$mtime" "$iso" "$title" "$base" "$branch" >> "$rows_file"
-done
+    mtime=$(file_mtime "$f")
+    last_dec=$(latest_decision_date "$f")
+    if [ -n "$last_dec" ]; then
+      dec_epoch=$(iso_to_epoch "$last_dec")
+      if [ "$dec_epoch" -gt "$mtime" ]; then
+        mtime="$dec_epoch"
+      fi
+    fi
 
-count=$(wc -l < "$rows_file" | tr -d ' ')
+    iso=$(date -r "$mtime" +%Y-%m-%d 2>/dev/null || date -d "@$mtime" +%Y-%m-%d)
+
+    if [ "$archived" = "1" ]; then
+      link="archive/$base"
+    else
+      link="$base"
+    fi
+
+    printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
+      "$status" "$mtime" "$iso" "$title" "$link" "$branch" "$parent" "$archived" "$slug" \
+      >> "$rows_file"
+  done
+}
+
+scan_dir "$FEATURES_DIR" "0"
+scan_dir "$FEATURES_DIR/archive" "1"
+
+# Count of non-archived features (for the parity message with the Python script).
+count=$(awk -F'\t' '$8 == "0"' "$rows_file" | wc -l | tr -d ' ')
 
 render_section() {
   local label="$1"
@@ -129,7 +154,7 @@ render_section() {
   local age_compare="$4"  # "ge" for recent shipped, "lt" for older shipped, "any" for ignore
 
   awk -F'\t' -v target="$match_status" -v cutoff="$cutoff_epoch" -v compare="$age_compare" '
-    $1 == target {
+    $1 == target && $8 == "0" {
       keep = 1
       if (compare == "ge" && $2 < cutoff) keep = 0
       if (compare == "lt" && $2 >= cutoff) keep = 0
@@ -147,6 +172,75 @@ render_section() {
     }
     END { if (!has) print "_None._" }
   '
+}
+
+# Render lineage section per spec v0.4 §11.2 (nested markdown list).
+# Rows include archived files so that archived parents and their living
+# descendants render in one tree. Output is empty if no row has a parent.
+render_lineage() {
+  awk -F'\t' '
+    function emit_node(slug, depth,   indent, i, kids_str, n, kids, k, kid) {
+      indent = ""
+      for (i = 0; i < depth; i++) indent = indent "  "
+      printf "%s- [%s](%s) (%s)", indent, title_of[slug], link_of[slug], status_of[slug]
+      if (parent_of[slug] != "" && !(parent_of[slug] in title_of)) {
+        printf " \xc2\xb7 parent `%s` not found in scope", parent_of[slug]
+      }
+      print ""
+      kids_str = children_of[slug]
+      if (kids_str == "") return
+      n = split(kids_str, kids, "\n")
+      # Sort kids by title for deterministic output.
+      for (i = 1; i < n; i++) {
+        for (k = i + 1; k <= n; k++) {
+          if (title_of[kids[k]] < title_of[kids[i]]) {
+            tmp = kids[i]; kids[i] = kids[k]; kids[k] = tmp
+          }
+        }
+      }
+      for (k = 1; k <= n; k++) emit_node(kids[k], depth + 1)
+    }
+    {
+      status = $1; title = $4; link = $5; parent = $7; archived = $8; slug = $9
+      if (slug == "") next
+      status_of[slug] = status
+      title_of[slug] = title
+      link_of[slug]  = link
+      parent_of[slug] = parent
+      archived_of[slug] = archived
+      slugs[++slug_count] = slug
+      if (parent != "") children_of[parent] = children_of[parent] (children_of[parent] == "" ? "" : "\n") slug
+    }
+    END {
+      has_parent = 0
+      for (s in parent_of) if (parent_of[s] != "") has_parent = 1
+      if (!has_parent) exit 0
+
+      print ""
+      print "## Lineage"
+      print ""
+
+      # Build root list. A node is a root if it has no parent, or its parent is not in scope.
+      # Sort roots by title for deterministic output.
+      root_count = 0
+      for (i = 1; i <= slug_count; i++) {
+        s = slugs[i]
+        if (parent_of[s] == "" && (s in children_of)) {
+          roots[++root_count] = s
+        } else if (parent_of[s] != "" && !(parent_of[s] in title_of)) {
+          roots[++root_count] = s
+        }
+      }
+      for (i = 1; i < root_count; i++) {
+        for (j = i + 1; j <= root_count; j++) {
+          if (title_of[roots[j]] < title_of[roots[i]]) {
+            tmp = roots[i]; roots[i] = roots[j]; roots[j] = tmp
+          }
+        }
+      }
+      for (i = 1; i <= root_count; i++) emit_node(roots[i], 0)
+    }
+  ' "$rows_file"
 }
 
 {
@@ -180,6 +274,7 @@ render_section() {
   echo "## Abandoned"
   echo
   render_section "Abandoned" "" "abandoned" "any"
+  render_lineage
 } > "$OUT"
 
 echo "wrote $OUT ($count features)"

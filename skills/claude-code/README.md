@@ -2,8 +2,8 @@
 
 A Claude Code skill that helps developers adopt and maintain **LOGBOOK**, an open markdown convention for organizing project context, specs, decisions, and learnings so any AI coding agent can read and maintain them. This is the reference implementation for the `signalorange/logbook` repository.
 
-- **Spec compatibility:** implements LOGBOOK spec **v0.3**.
-- **Skill version:** 0.3.0
+- **Spec compatibility:** implements LOGBOOK spec **v0.4**.
+- **Skill version:** 0.4.0
 - **License:** MIT (see the repo [`LICENSE`](../../LICENSE))
 - **Repo:** [`signalorange/logbook`](../../README.md)
 
@@ -75,7 +75,7 @@ These apply to every LOGBOOK project, regardless of stack:
 - **No em-dashes.** Use commas, parentheses, or middle dots (`·`).
 - Dates are `YYYY-MM-DD`. Always absolute.
 - Slugs are lowercase, dash-separated.
-- Feature frontmatter has exactly two fields: `status` and `branch`.
+- Feature frontmatter has two REQUIRED fields (`status`, `branch`) plus one OPTIONAL recognized field (`parent: feat-<slug>`). `parent` is REQUIRED on revivals, follow-ups, and iterations (spec v0.4 §4.3, §6.4).
 - `ideas.md` and feature `## Decisions` logs are append-only.
 
 Project-specific conventions live in the project's own `LOGBOOK.md`. When project rules conflict with this skill, the project wins.

@@ -16,8 +16,8 @@ A feature has been shipped for more than 90 days, or is being abandoned. Trigger
    git mv LOGBOOK/features/feat-<slug>.md LOGBOOK/features/archive/feat-<slug>.md
    ```
    This preserves history. Do not `cp` then `rm`.
-5. **Optionally update the file's frontmatter:** add an `archived: YYYY-MM-DD` field if your project's `LOGBOOK.md` requests it. The base spec only requires `status` and `branch`, so do not add this unless project conventions ask.
-6. **Update internal links.** If other feature files or `notes.md` link to the archived file, the relative path will change (`feat-<slug>.md` → `archive/feat-<slug>.md`). Run a grep across `LOGBOOK/` and update referrers. Show the diff.
+5. **Optionally update the file's frontmatter:** add an `archived: YYYY-MM-DD` field if your project's `LOGBOOK.md` requests it. The base spec only requires `status` and `branch`, so do not add this unless project conventions ask. **Preserve any `parent` field unchanged** (spec v0.4 §4.3, §6.3); a parent moving to archive does not lose its lineage.
+6. **Update internal links.** If other feature files or `notes.md` link to the archived file, the relative path will change (`feat-<slug>.md` → `archive/feat-<slug>.md`). Run a grep across `LOGBOOK/` and update referrers. **Check for child features whose `parent:` points at the archived slug** and update neither the `parent` value (slug stays the same) nor the file (it points by slug, not by path); just verify the index generator will resolve the parent to its archive location.
 7. **Regenerate the index** (`regenerate-index.md`). Archived features show up in the "Older shipped" or "Abandoned" sections.
 8. **Show the resulting tree** to the user with file counts for `features/` and `features/archive/`.
 9. **Commit** if the user wants: `git add LOGBOOK/ && git commit -m "chore(logbook): archive <count> features"`. Two-stage commit is fine if there are many.

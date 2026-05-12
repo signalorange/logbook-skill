@@ -17,28 +17,43 @@ defmodule LogbookIndex do
 
   def run do
     features_dir = Path.join(["LOGBOOK", "features"])
+    archive_dir = Path.join(features_dir, "archive")
 
     unless File.dir?(features_dir) do
       IO.puts(:stderr, "error: #{features_dir} not found. Run from the repo root.")
       System.halt(2)
     end
 
-    rows =
+    main_rows =
       features_dir
       |> File.ls!()
       |> Enum.filter(&relevant_file?/1)
-      |> Enum.map(&load_feature(features_dir, &1))
+      |> Enum.map(&load_feature(features_dir, &1, false))
+
+    archive_rows =
+      case File.ls(archive_dir) do
+        {:ok, names} ->
+          names
+          |> Enum.filter(&relevant_file?/1)
+          |> Enum.map(&load_feature(archive_dir, &1, true))
+
+        _ ->
+          []
+      end
+
+    rows = main_rows ++ archive_rows
+    live = Enum.reject(rows, & &1.archived)
 
     today = Date.utc_today()
     cutoff = Date.add(today, -@recent_shipped_days)
 
-    active = Enum.filter(rows, &(&1.status == "active"))
-    draft = Enum.filter(rows, &(&1.status == "draft"))
-    shipped_recent = Enum.filter(rows, &(&1.status == "shipped" and Date.compare(&1.last_touched, cutoff) != :lt))
-    shipped_older = Enum.filter(rows, &(&1.status == "shipped" and Date.compare(&1.last_touched, cutoff) == :lt))
-    abandoned = Enum.filter(rows, &(&1.status == "abandoned"))
+    active = Enum.filter(live, &(&1.status == "active"))
+    draft = Enum.filter(live, &(&1.status == "draft"))
+    shipped_recent = Enum.filter(live, &(&1.status == "shipped" and Date.compare(&1.last_touched, cutoff) != :lt))
+    shipped_older = Enum.filter(live, &(&1.status == "shipped" and Date.compare(&1.last_touched, cutoff) == :lt))
+    abandoned = Enum.filter(live, &(&1.status == "abandoned"))
 
-    output =
+    sections =
       [
         "# Feature index",
         "",
@@ -60,18 +75,21 @@ defmodule LogbookIndex do
         "",
         render_table(abandoned)
       ]
-      |> Enum.join("\n")
+
+    lineage = render_lineage(rows)
+
+    output = Enum.join(sections ++ if(lineage == "", do: [], else: [lineage]), "\n")
 
     out_path = Path.join(features_dir, "INDEX.md")
     File.write!(out_path, output)
-    IO.puts("wrote #{out_path} (#{length(rows)} features)")
+    IO.puts("wrote #{out_path} (#{length(live)} features)")
   end
 
   defp relevant_file?(name) do
     String.starts_with?(name, "feat-") and String.ends_with?(name, ".md") and name != "INDEX.md"
   end
 
-  defp load_feature(dir, name) do
+  defp load_feature(dir, name, archived) do
     path = Path.join(dir, name)
     text = File.read!(path)
     {fm, body} = parse_frontmatter(text)
@@ -86,7 +104,17 @@ defmodule LogbookIndex do
       end
 
     branch = Map.get(fm, "branch", Path.basename(name, ".md"))
-    title = extract_title(body, Path.basename(name, ".md"))
+    slug = Path.basename(name, ".md")
+    parent =
+      case Map.get(fm, "parent", "") do
+        "" -> ""
+        p when p == slug ->
+          IO.puts(:stderr, "warning: #{name} parent is self; ignoring")
+          ""
+        p -> p
+      end
+
+    title = extract_title(body, slug)
 
     mtime_date =
       path
@@ -103,7 +131,19 @@ defmodule LogbookIndex do
         d -> if Date.compare(d, mtime_date) == :gt, do: d, else: mtime_date
       end
 
-    %{filename: name, title: title, branch: branch, status: status, last_touched: last_touched}
+    link = if archived, do: "archive/#{name}", else: name
+
+    %{
+      filename: name,
+      slug: slug,
+      title: title,
+      branch: branch,
+      status: status,
+      parent: parent,
+      archived: archived,
+      link: link,
+      last_touched: last_touched
+    }
   end
 
   defp parse_frontmatter(text) do
@@ -172,7 +212,7 @@ defmodule LogbookIndex do
 
     body =
       Enum.map(sorted, fn r ->
-        "| [#{r.title}](#{r.filename}) | `#{r.branch}` | #{Date.to_iso8601(r.last_touched)} |"
+        "| [#{r.title}](#{r.link}) | `#{r.branch}` | #{Date.to_iso8601(r.last_touched)} |"
       end)
 
     Enum.join(header ++ body, "\n") <> "\n"
@@ -185,6 +225,61 @@ defmodule LogbookIndex do
   defp older_section(rows) do
     render_table(rows) <>
       "\nOlder shipped features may be archived manually with `archive-feature.md` once mtime exceeds #{@recent_shipped_days} days.\n"
+  end
+
+  # Spec v0.4 §11.2: render a nested-list tree per root for features with a parent.
+  defp render_lineage(rows) do
+    if not Enum.any?(rows, &(&1.parent != "")) do
+      ""
+    else
+      by_slug = Enum.into(rows, %{}, fn r -> {r.slug, r} end)
+
+      children_by_parent =
+        rows
+        |> Enum.filter(&(&1.parent != ""))
+        |> Enum.group_by(& &1.parent)
+
+      # Warn on dangling parents.
+      Enum.each(Map.keys(children_by_parent), fn p ->
+        if not Map.has_key?(by_slug, p) do
+          IO.puts(:stderr, "warning: parent '#{p}' referenced but no feature file found; treating descendants as roots")
+        end
+      end)
+
+      roots =
+        rows
+        |> Enum.filter(fn r ->
+          parent_in_scope? = r.parent != "" and Map.has_key?(by_slug, r.parent)
+
+          cond do
+            r.parent == "" and Map.has_key?(children_by_parent, r.slug) -> true
+            r.parent != "" and not parent_in_scope? -> true
+            true -> false
+          end
+        end)
+        |> Enum.sort_by(& &1.title)
+
+      if roots == [] do
+        ""
+      else
+        lines = ["## Lineage", ""] ++ Enum.flat_map(roots, &render_node(&1, 0, children_by_parent, by_slug))
+        Enum.join(lines, "\n") <> "\n"
+      end
+    end
+  end
+
+  defp render_node(node, depth, children_by_parent, by_slug) do
+    indent = String.duplicate("  ", depth)
+    suffix =
+      if node.parent != "" and not Map.has_key?(by_slug, node.parent) do
+        " · parent `#{node.parent}` not found in scope"
+      else
+        ""
+      end
+
+    line = "#{indent}- [#{node.title}](#{node.link}) (#{node.status})#{suffix}"
+    kids = Map.get(children_by_parent, node.slug, []) |> Enum.sort_by(& &1.title)
+    [line] ++ Enum.flat_map(kids, &render_node(&1, depth + 1, children_by_parent, by_slug))
   end
 end
 

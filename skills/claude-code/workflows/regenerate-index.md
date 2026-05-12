@@ -27,12 +27,13 @@
    - Bash: `./scripts/logbook_index.sh`
 
    Output: writes `LOGBOOK/features/INDEX.md` based on:
-   - All `feat-*.md` files under `LOGBOOK/features/` (excluding `INDEX.md` and `archive/`).
-   - Frontmatter parse: `status`, `branch`.
+   - All `feat-*.md` files under `LOGBOOK/features/` (excluding `INDEX.md`). Archived files in `archive/` are scanned so that lineage rendering can link to archived parents.
+   - Frontmatter parse: `status`, `branch`, `parent` (OPTIONAL since spec v0.4 §4.3).
    - First H1 in the file: feature title.
    - File mtime: "last touched" date.
    - Grouping: Active, Draft, Recently shipped (last 90 days), Older shipped (link to archive/), Abandoned.
    - Sort within each group: mtime descending.
+   - Lineage: when at least one feature has a `parent` value, a `## Lineage` section is appended after the per-status sections, rendering each lineage tree as a nested markdown list per spec v0.4 §11.2.
 
 5. **Show the resulting `INDEX.md`** to the user. If it looks wrong (counts off, missing features), check:
    - Frontmatter is valid YAML (look for tabs, missing `---`, missing fields).

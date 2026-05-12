@@ -2,11 +2,16 @@
 Template: LOGBOOK/features/feat-<slug>.md
 
 Filename: feat-<slug>.md (lowercase, dash-separated, must match `branch:` field).
-Frontmatter: exactly two fields, status and branch. No others.
+Frontmatter: two REQUIRED fields (status, branch). One recognized OPTIONAL
+field, `parent: feat-<other-slug>`, set when this feature is a revival of an
+abandoned parent, a follow-up to a shipped parent, or a deliberate iteration
+(spec v0.4 §4.3 and §6.4). Remove the `parent:` line when the feature is
+independent.
 -->
 ---
 status: draft
 branch: feat-<slug>
+# parent: feat-<other-slug>   # uncomment on revivals, follow-ups, iterations
 ---
 
 # <Feature name>
